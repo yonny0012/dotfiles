@@ -1,0 +1,40 @@
+# ==============================================================================
+# Wine — Global Environment
+# Sourced by ~/Games/launchers/*.sh before running any Windows executable.
+# Edit here to change behavior across ALL games. Per-game overrides live in
+# ~/.config/wine/games.d/<slug>.conf
+# ==============================================================================
+
+# --- Prefixes root ------------------------------------------------------------
+# Each game gets its own isolated prefix: $WINE_PREFIXES_DIR/<slug>
+export WINE_PREFIXES_DIR="$HOME/Games/prefixes"
+
+# --- Silence verbose Wine debug output (keeps logs readable) -----------------
+# Change to "" to see all messages, or "+d3d,+d3d9" to debug graphics only.
+export WINEDEBUG=-all
+
+# --- Force XWayland (required for FSR and most games) -----------------------
+# PROTON_ENABLE_WAYLAND=1 breaks FSR and many games on this hardware.
+# Leave this set; Hyprland will use XWayland for Wine windows automatically.
+export DISPLAY="${DISPLAY:-:0}"
+
+# --- Mesa / Intel ANV tuning -------------------------------------------------
+# mesa_glthread: offloads GL call submission to a thread → big win for
+# CPU-limited OpenGL games (old titles, WineD3D path).
+export mesa_glthread=true
+
+# Cache up to 8 GB of compiled shaders. Without this Mesa evicts and
+# recompiles constantly (stutters on every play session).
+export MESA_SHADER_CACHE_MAX_SIZE=8G
+
+# --- DXVK global tweaks ------------------------------------------------------
+# cachedDynamicResources=a: tells DXVK to cache all dynamic buffers in
+# host-visible memory — big win on Intel iGPUs where PCIe bandwidth is shared.
+export DXVK_CONFIG="cachedDynamicResources = a"
+
+# HUD: set to "fps,memory,devinfo" to show overlay. Empty = off.
+# Games can override this in their .conf file.
+export DXVK_HUD=""
+
+# --- Audio (PipeWire/PulseAudio) -------------------------------------------
+export PULSE_LATENCY_MSEC=60

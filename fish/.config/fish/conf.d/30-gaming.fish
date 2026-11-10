@@ -7,6 +7,12 @@
 
 status is-interactive || exit
 
+# --- [ Wine launchers in PATH ] -----------------------------------------------
+# Scripts: wine-launch, wine-setup-prefix, wine-add-game
+if test -d "$HOME/Games/launchers"
+    fish_add_path --move --path "$HOME/Games/launchers"
+end
+
 # --- [ Mesa: caché de shaders ] -----------------------------------------------
 # Por defecto Mesa guarda 1 GiB; los juegos de Proton compilan miles de shaders
 # y al llenarse el caché se tiran y recompilan (stutter recurrente). 8 GiB

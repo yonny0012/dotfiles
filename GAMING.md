@@ -192,19 +192,85 @@ OSD, el prefijo está activo.
 
 ---
 
+## 🪟 Wine nativo — prefijos aislados (sin Steam/Proton)
+
+Para juegos instalados directamente (ISOs, cracks de colección, GOG offline), el
+sistema usa prefijos aislados: cada juego tiene su propio `~/.wine`-equivalente
+en `~/Games/prefixes/<slug>/`. Ningún juego contamina a otro.
+
+### Flujo para agregar un juego nuevo
+
+```bash
+# 1. Crear config + .desktop en un solo comando:
+wine-add-game dark-souls-1 "Dark Souls" "DARKSOULS.exe" "$HOME/Games/Dark Souls"
+
+# 2. Inicializar el prefix e instalar DXVK + deps de Windows:
+wine-setup-prefix dark-souls-1
+
+# 3. Lanzar (también disponible desde wofi):
+wine-launch dark-souls-1
+```
+
+El juego aparece automáticamente en `wofi` y en cualquier lanzador XDG.
+
+### Configuración por juego
+
+Cada juego tiene su config en `~/.config/wine/games.d/<slug>.conf` (que es un
+symlink a `~/dotfiles/wine/.config/wine/games.d/<slug>.conf`):
+
+```bash
+# Campos editables:
+GAME_EXE="AssassinsCreed_Dx9.exe"   # cambiar entre Dx9/Dx10
+GAME_ENV="DXVK_HUD=fps,memory"     # debug overlay
+MANGOHUD=1                           # toggle OSD
+GAMEMODE=1                           # toggle perfil de rendimiento
+```
+
+### Estructura de archivos
+
+```text
+wine/
+└── .config/wine/
+    ├── env                          # variables globales (WINEDEBUG, mesa_glthread, DXVK_CONFIG)
+    └── games.d/
+        ├── template.conf            # plantilla para nuevos juegos
+        └── assassins-creed-1.conf  # config del juego
+
+~/Games/
+├── launchers/
+│   ├── wine-launch                  # lanzador genérico (lee el .conf del slug)
+│   ├── wine-setup-prefix            # inicializa prefix, instala DXVK y deps
+│   └── wine-add-game                # helper: crea .conf + .desktop en un paso
+├── prefixes/
+│   └── assassins-creed-1/          # prefix aislado (NO en dotfiles, son datos)
+└── icons/                           # íconos custom opcionales para .desktop files
+```
+
+### Stow
+
+```bash
+cd ~/dotfiles
+stow wine          # enlaza ~/.config/wine → dotfiles/wine/.config/wine
+stow gamemode mangohud fish hypr   # configs de gaming ya existentes
+```
+
+---
+
 ## 🗂️ Archivos de este repo
 
 ```text
 scripts/setup-gaming.sh            # instalación (multiarch, Steam, gamemode, Heroic)
 gamemode/.config/gamemode.ini      # perfil acotado a la sesión de juego
 mangohud/.config/MangoHud/MangoHud.conf  # OSD para 1366x768
-fish/.config/fish/conf.d/30-gaming.fish  # MESA_SHADER_CACHE_MAX_SIZE, gamelog, opciones-fsr
+fish/.config/fish/conf.d/30-gaming.fish  # PATH de launchers, MESA_SHADER_CACHE, gamelog
 hypr/.config/hypr/conf.d/rules.lua       # regla game-idle-inhibit
+wine/.config/wine/env                    # entorno global de Wine (DXVK_CONFIG, mesa_glthread)
+wine/.config/wine/games.d/              # configs por juego (stow-managed)
 ```
 
 Desplegar:
 
 ```bash
 cd ~/dotfiles
-stow gamemode mangohud fish hypr
+stow gamemode mangohud fish hypr wine
 ```
