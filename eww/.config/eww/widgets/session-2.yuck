@@ -15,10 +15,12 @@
 ;; ─── Widgets ─────────────────────────────────────────────────────────────────
 
 ;; Un botón de acción del power menu
+;; :can-focus true permite que Tab desplace el foco entre botones GTK
 (defwidget power-btn [icon label action]
   (button
     :class "power-btn"
     :tooltip label
+    :can-focus true
     :onclick "eww update power-confirm-visible=true power-confirm-action='${action}' power-confirm-label='${label}' power-confirm-icon='${icon}'"
     (box :orientation "v" :space-evenly false :spacing 10
       (label :class "power-btn-icon" :text icon)
@@ -42,6 +44,7 @@
             ;; Cancelar
             (button
               :class "confirm-btn cancel-btn"
+              :can-focus true
               :onclick "eww update power-confirm-visible=false"
               (box :spacing 6
                 (label :text "󰜺")
@@ -49,6 +52,7 @@
             ;; Confirmar
             (button
               :class "confirm-btn ok-btn"
+              :can-focus true
               :onclick "${power-confirm-action} & eww close power-menu & eww update power-confirm-visible=false"
               (box :spacing 6
                 (label :text "󰄬")
@@ -62,7 +66,7 @@
       :halign "fill" :valign "fill"
       :onclick "eww close power-menu"
       (box :halign "fill" :valign "fill"))
-    
+
     ;; Capa 2: Tarjeta principal
     ;; NOTA: NO usar eventbox acá — mata los clicks del mouse en los botones hijos
     (box :halign "center" :valign "center"
@@ -75,10 +79,13 @@
           ;; Cerrar — escape visible SIEMPRE
           (button :class "power-close"
             :halign "end" :hexpand true
+            :can-focus true
             :onclick "eww close power-menu"
             :tooltip "Cerrar (ESC / SUPER+Q)"
             (label :text "✕")))
         ;; Botones de acción
+        ;; Orden: Apagar (poweroff) · Reiniciar · Suspender · Hibernar
+        ;; El primer ícono con SUPER+Q invoca suspender, no apagar
         (box :class "power-actions" :orientation "h" :space-evenly false :spacing 16
           (power-btn :icon "󰐥" :label "Apagar"    :action "systemctl poweroff")
           (power-btn :icon "󰜉" :label "Reiniciar" :action "systemctl reboot")
@@ -91,6 +98,9 @@
     (confirm-overlay)))
 
 ;; ─── Window ──────────────────────────────────────────────────────────────────
+;; :focusable true (no "ondemand") — necesario para que Tab funcione en GTK
+;; desde que abre la ventana sin requerir un clic previo.
+;; anchor "top left" + y "0" + height "100%" asegura fullscreen real sin gap.
 
 (defwindow power-menu
   :monitor 0
@@ -99,9 +109,9 @@
               :y "0"
               :width  "100%"
               :height "100%"
-              :anchor "center")
+              :anchor "top left")
   :stacking "overlay"
   :exclusive false
-  :focusable "ondemand"
+  :focusable true
   :namespace "power-menu"
   (power-menu-widget))
