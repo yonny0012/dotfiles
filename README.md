@@ -231,6 +231,40 @@ sleep 2
 
 ---
 
+## 🌐 Idioma y carpetas de usuario
+
+El paso `[5/8]` de `scripts/setup-system.sh` deja el sistema en `en_US.UTF-8` y
+las carpetas de usuario (`Desktop`, `Downloads`, `Documents`, …) en inglés.
+
+**Thunar no tiene opción para esto:** sólo lee los directorios XDG. Quien los
+crea y traduce es `xdg-user-dirs-update`, que corre en cada login
+(`/etc/xdg/autostart/xdg-user-dirs.desktop`) y combina estas piezas:
+
+| Pieza | Efecto |
+|-------|--------|
+| `LANG` (`/etc/default/locale`) | idioma de las apps y de los nombres por defecto |
+| `/etc/xdg/user-dirs.defaults` | plantilla: `Downloads`, `Documents`, … |
+| `~/.config/user-dirs.dirs` | rutas ya fijadas: no se vuelven a traducir |
+| `~/.config/user-dirs.locale` | locale con el que se generaron; si dice `es_US`, cada login recrea `Escritorio`/`Descargas` |
+
+Con las carpetas inglesas ya creadas, `xdg-user-dirs-update` no renombra nada
+(el nombre destino está ocupado): por eso conviven las dos versiones. El script
+mueve el contenido de las españolas a las inglesas con `mv -n` (nunca
+sobrescribe), borra las que quedan vacías y fija `user-dirs.locale` en `en_US`.
+Lo que choque con un archivo existente se queda en la carpeta española y se
+avisa por consola para revisarlo a mano.
+
+```bash
+locale                        # LANG=en_US.UTF-8
+cat ~/.config/user-dirs.dirs  # rutas en inglés
+xdg-user-dir DOWNLOAD         # /home/usuario/Downloads
+```
+
+Una carpeta que no debe existir se deja como `XDG_xxx_DIR="$HOME/"` (lo hace
+el propio `xdg-user-dirs-update`): así tampoco se crea traducida al otro idioma.
+
+---
+
 ## ⚡ Rendimiento del sistema
 
 Ajustes para un portátil con poca RAM (i5-8250U, 12 GB, SSD ext4, zram). Los

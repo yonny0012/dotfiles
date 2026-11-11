@@ -50,7 +50,7 @@ sudo apt-get purge -y "${PURGE[@]}"
 echo "==> [4/8] Dependencias huérfanas (revisa la lista antes de confirmar)"
 sudo apt-get autoremove --purge
 
-echo "==> [5/8] Shell, terminal y directorios de usuario"
+echo "==> [5/8] Shell, terminal, idioma y directorios de usuario"
 sudo chsh -s /usr/bin/fish "$USER_NAME"
 sudo update-alternatives --install /usr/bin/x-terminal-emulator \
     x-terminal-emulator "$USER_HOME/.local/bin/kitty" 60
@@ -59,6 +59,62 @@ sudo update-alternatives --set x-terminal-emulator "$USER_HOME/.local/bin/kitty"
 # servicio no arranca. Se crean como el usuario real (no root).
 sudo -u "$USER_NAME" install -d "$USER_HOME/.local/share/mpd/playlists" \
     "$USER_HOME/.local/state/mpd"
+
+# Idioma del sistema: en_US.UTF-8. De aquí salen el idioma de las apps y los
+# nombres de las carpetas de usuario. Si el locale no está generado,
+# LANG=en_US.UTF-8 es inválido y las apps siguen usando el anterior.
+sudo apt-get install -y locales
+sudo sed -i 's/^# *\(en_US\.UTF-8 UTF-8\)/\1/' /etc/locale.gen
+sudo locale-gen
+sudo update-locale LANG=en_US.UTF-8 LANGUAGE=en_US:en
+
+# Carpetas de usuario en inglés. Thunar no tiene opción para esto: los nombres
+# los genera `xdg-user-dirs-update` (autostart al iniciar sesión) desde el
+# locale y desde ~/.config/user-dirs.dirs, y guarda el locale con el que las
+# generó en ~/.config/user-dirs.locale. Si ese caché dice es_US, cada login
+# vuelve a crear Escritorio/Descargas… aunque LANG ya esté en inglés, y como
+# las carpetas inglesas ya existen no las renombra: conviven las dos.
+XDG_DIRS_FILE="$USER_HOME/.config/user-dirs.dirs"
+declare -A DIR_MAP=(
+    [Escritorio]=Desktop [Documentos]=Documents [Descargas]=Downloads
+    [Plantillas]=Templates [Público]=Public [Vídeos]=Videos
+    [Proyectos]=Projects [Música]=Music [Imágenes]=Pictures
+)
+for es in "${!DIR_MAP[@]}"; do
+    en="${DIR_MAP[$es]}"
+    [ -d "$USER_HOME/$es" ] || continue
+    sudo -u "$USER_NAME" install -d "$USER_HOME/$en"
+    # `mv -n`: nunca sobrescribe. Lo que choque con un archivo del mismo
+    # nombre se queda en la carpeta española y se avisa para revisarlo a mano.
+    sudo -u "$USER_NAME" find "$USER_HOME/$es" -mindepth 1 -maxdepth 1 \
+        -exec mv -n -t "$USER_HOME/$en" -- {} +
+    sudo -u "$USER_NAME" rmdir "$USER_HOME/$es" 2>/dev/null \
+        || echo "    ⚠ $es/ conserva archivos que ya existían en $en/"
+done
+# xdg-user-dirs-update respeta los valores que ya existen en este archivo, así
+# que fijarlos aquí evita que vuelva a traducirlos. `$HOME` va literal (comillas
+# simples en el heredoc): el archivo se expande al iniciar sesión, no ahora.
+sudo -u "$USER_NAME" tee "$XDG_DIRS_FILE" > /dev/null <<'EOF'
+# This file is written by xdg-user-dirs-update
+# If you want to change or add directories, just edit the line you're
+# interested in. All local changes will be retained on the next run.
+# Format is XDG_xxx_DIR="$HOME/yyy", where yyy is a shell-escaped
+# homedir-relative path, or XDG_xxx_DIR="/yyy", where /yyy is an
+# absolute path. No other format is supported.
+#
+XDG_DESKTOP_DIR="$HOME/Desktop"
+XDG_DOWNLOAD_DIR="$HOME/Downloads"
+XDG_TEMPLATES_DIR="$HOME/Templates"
+XDG_PUBLICSHARE_DIR="$HOME/Public"
+XDG_DOCUMENTS_DIR="$HOME/Documents"
+XDG_MUSIC_DIR="$HOME/Music"
+XDG_PICTURES_DIR="$HOME/Pictures"
+XDG_VIDEOS_DIR="$HOME/Videos"
+XDG_PROJECTS_DIR="$HOME/Projects"
+EOF
+# Locale con el que se generaron: en_US evita que el próximo login las
+# devuelva al español.
+echo en_US | sudo -u "$USER_NAME" tee "$USER_HOME/.config/user-dirs.locale" > /dev/null
 
 echo "==> [6/8] Compilando eww (Wayland)"
 EWW_SRC="${EWW_SRC:-/tmp/eww}"
