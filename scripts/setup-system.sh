@@ -19,7 +19,10 @@ KEEP=(lightdm slick-greeter lightdm-settings xserver-xorg xwayland
 PKGS=(btop sway-notification-center hyprlock hypridle swaybg cliphist wl-clipboard
       grim slurp brightnessctl playerctl udiskie pavucontrol hyprpolkitagent
       fzf zoxide eza bat jq libnotify-bin papirus-icon-theme
-      bibata-cursor-theme golang-go)
+      bibata-cursor-theme golang-go
+      # Emoji: sin esto los glifos emoji (💝, 🎉…) salen como cajas en el aviso
+      # de Hyprland, en GTK y en el navegador. No viene con ninguna otra fuente.
+      fonts-noto-color-emoji)
 
 # Dependencias de compilación de eww (no está en los repos de Debian)
 EWW_BUILD=(build-essential pkg-config libgtk-3-dev libgtk-layer-shell-dev
