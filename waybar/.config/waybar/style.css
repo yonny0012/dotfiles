@@ -39,6 +39,7 @@ window#waybar {
 /* Ensure all clickable modules have pointer (UX rules) */
 #workspaces button,
 #clock,
+#language,
 #cpu,
 #memory,
 #pulseaudio,
@@ -48,8 +49,8 @@ window#waybar {
 #custom-notification,
 #custom-power,
 #custom-launcher {
-    padding: 0 12px;
-    margin: 0 4px;
+    padding: 0 7px;
+    margin: 0 2px;
     background: rgba(30, 32, 48, 0.6);
     /* Mantle (darker) */
     color: #cad3f5;
@@ -61,6 +62,7 @@ window#waybar {
 /* Hover states (Smooth transitions required by UI/UX guide) */
 #workspaces button:hover,
 #clock:hover,
+#language:hover,
 #cpu:hover,
 #memory:hover,
 #pulseaudio:hover,
@@ -127,9 +129,15 @@ window#waybar {
     color: #8aadf4;
     /* Blue */
     background: rgba(138, 173, 244, 0.1);
+    padding: 0 12px;
 }
 
 /* Right Indicators */
+#language {
+    color: #b7bdf8;
+    /* Lavender */
+}
+
 #cpu {
     color: #f5bde6;
     /* Pink */
@@ -186,7 +194,7 @@ window#waybar {
 #custom-notification {
     color: #c6a0f6;
     font-size: 15px;
-    padding: 0 10px;
+    padding: 0 8px;
 }
 
 #custom-power {
@@ -194,7 +202,7 @@ window#waybar {
     /* Red accent for closing/Eww */
     margin-right: 2px;
     font-size: 16px;
-    padding: 0 14px;
+    padding: 0 8px;
 }
 
 #mpd {
