@@ -34,6 +34,19 @@ hl.config({
             render_power = 3,
             color = "rgba(11111b99)",
         },
+
+        -- Efecto "gelatina" (estilo Compiz) al mover/redimensionar ventanas.
+        -- Malla por defecto (12 vértices por lado) y resortes con los valores
+        -- de fábrica: el coste solo existe mientras la ventana se mueve o
+        -- asienta, no en reposo. mesh más bajo = más barato, menos suave.
+        wobble = {
+            enabled = true,
+            mesh = 12,
+            stiffness = 200,
+            damping = 12,
+            mass = 1,
+            intensity = 0.2,
+        },
     },
 })
 

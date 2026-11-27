@@ -15,7 +15,7 @@ opt.sidescrolloff = 8
 opt.expandtab = true
 opt.shiftwidth = 2
 opt.tabstop = 2
-opt.smartindent = true
+opt.autoindent = true
 
 opt.ignorecase = true
 opt.smartcase = true
@@ -26,3 +26,7 @@ opt.splitbelow = true
 opt.updatetime = 250
 opt.timeoutlen = 400
 opt.clipboard = "unnamedplus"
+
+opt.cmdheight = 1
+-- opt.confirm = true  -- deshabilitado: esta build de Neovim rechaza el valor booleano; reactivar tras cambiar la API de opciones
+-- opt.fillchars = { hdiv = "━", wdiv = "━", diff = "◌" }  -- deshabilitado: esta build de Neovim rechaza esa tabla; reactivar tras cambiar la API de opciones

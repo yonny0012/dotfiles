@@ -39,6 +39,7 @@ if type -q zellij
     alias zj="zellij"
     alias zjls="zellij list-sessions"
     alias zja="zellij attach"
+    alias base="zellij --layout base"
 end
 
 # --- [ Git y Stow ] -----------------------------------------------------------

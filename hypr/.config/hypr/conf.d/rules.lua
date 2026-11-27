@@ -193,6 +193,17 @@ hl.window_rule({
     idle_inhibit = "fullscreen",
 })
 
+-- ── Juegos Wine nativos (~/Games, prefijos aislados) ──────────────────
+-- Assassin's Creed (DXVK sobre XWayland) se mapea como ventana normal de
+-- 1366x768 y nunca anuncia _NET_WM_STATE_FULLSCREEN: Hyprland la mosaica y
+-- Waybar (capa "top" + zona exclusiva) queda dibujada encima. Forzamos el
+-- estado fullscreen al abrir la ventana para que la barra se oculte.
+hl.window_rule({
+    name = "fullscreen-wine-assassins-creed",
+    match = { class = "^(assassinscreed_dx9|assassinscreed_dx10)\\.exe$" },
+    fullscreen = true,
+})
+
 -- ── Música & Monitoreo ────────────────────────────────────────────────
 
 hl.window_rule({

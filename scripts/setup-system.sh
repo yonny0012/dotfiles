@@ -20,6 +20,10 @@ PKGS=(btop sway-notification-center hyprlock hypridle swaybg cliphist wl-clipboa
       grim slurp brightnessctl playerctl udiskie pavucontrol hyprpolkitagent
       fzf zoxide eza bat jq libnotify-bin papirus-icon-theme
       bibata-cursor-theme golang-go
+      # Yazi: chafa es el último recurso para dibujar imágenes y PDFs (sin él
+      # no se previsualiza nada cuando no hay protocolo gráfico); poppler-utils
+      # aporta pdftoppm, que es quien rasteriza los PDF.
+      chafa poppler-utils
       # Emoji: sin esto los glifos emoji (💝, 🎉…) salen como cajas en el aviso
       # de Hyprland, en GTK y en el navegador. No viene con ninguna otra fuente.
       fonts-noto-color-emoji)

@@ -24,6 +24,10 @@ hl.on("hyprland.start", function()
     -- Cursor
     hl.exec_cmd("hyprctl setcursor Bibata-Modern-Ice 24")
 
+    -- Apps gráficas como root (gparted vía pkexec) necesitan acceso al X server de XWayland.
+    -- XWayland arranca en modo perezoso, por eso se reintenta hasta que esté disponible.
+    hl.exec_cmd("sh -c 'for i in $(seq 30); do xhost +SI:localuser:root >/dev/null 2>&1 && break; sleep 2; done'")
+
     -- Tema GTK
     hl.exec_cmd('gsettings set org.gnome.desktop.interface gtk-theme "Catppuccin-Macchiato-Mauve"')
     hl.exec_cmd('gsettings set org.gnome.desktop.interface icon-theme "Papirus-Dark"')
