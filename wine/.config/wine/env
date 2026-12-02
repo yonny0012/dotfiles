@@ -1,8 +1,0 @@
-# ==============================================================================
-# Wine Global Environment Config
-# ==============================================================================
-export PATH="/home/devshw/Games/.wine-runner/wine-11.20-amd64-wow64/bin:$PATH"
-export WINE_PREFIXES_DIR="/home/devshw/Games/prefixes"
-if [[ -f "/home/devshw/Games/.wine-runner/hostmmap-shim.so" ]]; then
-    export LD_PRELOAD="/home/devshw/Games/.wine-runner/hostmmap-shim.so${LD_PRELOAD:+:$LD_PRELOAD}"
-fi
