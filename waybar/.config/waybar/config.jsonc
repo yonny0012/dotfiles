@@ -27,6 +27,7 @@
         "cpu",
         "memory",
         "pulseaudio",
+        "custom/vpn",
         "network",
         "battery",
         "custom/notification",
@@ -78,9 +79,9 @@
         "format-alt": "  {:%A, %B %d, %Y}",
         "tooltip-format": "<tt><small>{calendar}</small></tt>",
         "calendar": {
-            "mode": "year",
-            "mode-mon-col": 3,
-            "weeks-pos": "right",
+            "mode": "month",
+            // "mode-mon-col": 3,
+            // "weeks-pos": "right",
             "on-scroll": 1,
             "format": {
                 "months": "<span color='#cad3f5'><b>{}</b></span>",
@@ -125,13 +126,21 @@
         },
         "on-click": "pavucontrol"
     },
+    "custom/vpn": {
+        "exec": "$HOME/.config/waybar/scripts/vpn-status.py",
+        "return-type": "json",
+        "interval": 5,
+        "format": "{}",
+        "hide-empty-text": true,
+        "tooltip": true,
+        "on-click": "protonvpn-cli c -r || protonvpn-cli disconnect"
+    },
     "network": {
-        "format-wifi": "󰖩  {essid} ({signalStrength}%)",
-        "format-ethernet": "󰈀  {ipaddr}",
-        "tooltip-format": "{ifname} via {gwaddr}",
-        "format-linked": "󰈁  {ifname} (No IP)",
-        "format-disconnected": "󰖪  Disconnected",
-        "format-alt": "{ifname}: {ipaddr}/{cidr}",
+        "exec": "$HOME/.config/waybar/scripts/network-status.py",
+        "return-type": "json",
+        "interval": 5,
+        "format": "{}",
+        "tooltip": true,
         "on-click-right": "nm-connection-editor",
         "on-click": "eww open --toggle wifi_menu"
     },

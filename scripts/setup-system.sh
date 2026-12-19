@@ -39,22 +39,20 @@ PURGE=('cinnamon*' 'nemo*' muffin muffin-common cjs metacity metacity-common
        gnome-online-accounts gnome-online-accounts-gtk gnome-backgrounds
        mate-icon-theme xdg-desktop-portal-xapp)
 
-echo "==> [1/8] Protegiendo paquetes necesarios"
+echo "==> [1/7] Protegiendo paquetes necesarios"
 sudo apt-mark manual "${KEEP[@]}"
 
-echo "==> [2/8] Instalando dependencias"
+echo "==> [2/7] Instalando dependencias"
 sudo apt-get update
 sudo apt-get install -y "${PKGS[@]}" "${EWW_BUILD[@]}"
-# Dependencias de compilación de waybar (requiere deb-src habilitado)
-sudo apt-get build-dep -y waybar
 
-echo "==> [3/8] Eliminando Cinnamon y aplicaciones GNOME"
+echo "==> [3/7] Eliminando Cinnamon y aplicaciones GNOME"
 sudo apt-get purge -y "${PURGE[@]}"
 
-echo "==> [4/8] Dependencias huérfanas (revisa la lista antes de confirmar)"
+echo "==> [4/7] Dependencias huérfanas (revisa la lista antes de confirmar)"
 sudo apt-get autoremove --purge
 
-echo "==> [5/8] Shell, terminal, idioma y directorios de usuario"
+echo "==> [5/7] Shell, terminal, idioma y directorios de usuario"
 sudo chsh -s /usr/bin/fish "$USER_NAME"
 sudo update-alternatives --install /usr/bin/x-terminal-emulator \
     x-terminal-emulator "$USER_HOME/.local/bin/kitty" 60
@@ -120,7 +118,7 @@ EOF
 # devuelva al español.
 echo en_US | sudo -u "$USER_NAME" tee "$USER_HOME/.config/user-dirs.locale" > /dev/null
 
-echo "==> [6/8] Compilando eww (Wayland)"
+echo "==> [6/7] Compilando eww (Wayland)"
 EWW_SRC="${EWW_SRC:-/tmp/eww}"
 [ -d "$EWW_SRC" ] || git clone https://github.com/elkowar/eww "$EWW_SRC"
 export PATH="$USER_HOME/.cargo/bin:$PATH"
@@ -128,22 +126,10 @@ export PATH="$USER_HOME/.cargo/bin:$PATH"
 install -Dm755 "$EWW_SRC/target/release/eww" "$USER_HOME/.local/bin/eww"
 "$USER_HOME/.local/bin/eww" --version
 
-# El waybar 0.15.0 de Debian no habla el protocolo de dispatch de Hyprland con
-# config Lua (los clics en workspaces no hacen nada); el soporte está en git.
-# Se instala en ~/.local, que va antes que /usr/bin en el PATH de Hyprland.
-echo "==> [7/8] Compilando waybar (git)"
-WAYBAR_SRC="${WAYBAR_SRC:-/tmp/waybar}"
-[ -d "$WAYBAR_SRC" ] || git clone https://github.com/Alexays/Waybar "$WAYBAR_SRC"
-(cd "$WAYBAR_SRC" \
-    && meson setup build --prefix="$USER_HOME/.local" --buildtype=release \
-        -Dtests=disabled -Dsystemd=disabled --reconfigure \
-    && meson install -C build --skip-subprojects)
-"$USER_HOME/.local/bin/waybar" --version
-
 # Rendimiento: memoria, red, OOM y térmica. Detalle y documentación en el
 # README (sección "Rendimiento del sistema"). Los archivos viven en
 # system/etc/ y se copian tal cual a /etc.
-echo "==> [8/8] Optimización de rendimiento"
+echo "==> [7/7] Optimización de rendimiento"
 SYS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/system/etc"
 sudo apt-get install -y earlyoom thermald irqbalance zram-tools
 for f in sysctl.d/99-performance.conf default/earlyoom \
